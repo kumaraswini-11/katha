@@ -25,3 +25,34 @@
 5. **One unit of work, one spec — updated before each increment.** The spec-first fix is not more spec files; it is treating the spec as a living document that leads the code. Unless the owner explicitly opens a new unit of work, the current unit's spec is the one to update.
 6. **Check the existing conventions before creating anything.** The misplaced research folder happened because `docs/research/` and its numbering were never inspected. Look before creating — every time.
 7. **`docs/research/` is platform architecture only.** Design-system knowledge — even deferred decisions like fonts — lives in the unit's spec, not the ADR series.
+
+## Web shell entries (merged from the deleted `002-web-shell-scaffold` — owner direction: one unit, one spec)
+
+- Web shell scaffold spec written **before** implementation — first increment to follow the corrected spec-first order from the start. Owner later directed folding it into this spec as part of the same design-system unit.
+- Scaffolded hand-built per the official from-scratch guide — no CLI starter (demo content and floating versions would violate honest-UI and catalog policy).
+- vite `8.4.0` rejected by the 7-day release-age rule (2 days old at install time); pinned `8.3.8`. All other pins compliant on first pass.
+- Production build passed on the first attempt; dev-server HTML inspection verified: init script inlined and synchronous in `<head>`, stylesheet linked, utility classes in rendered markup, `data-katha-root` present, toggle rendered.
+- **React 19 head-hoisting discovery:** served byte order places stylesheet links before the inline init script regardless of JSX order — React reorders head metadata by precedence. Analysis confirmed correctness regardless (render-blocking head CSS + synchronous head script = guaranteed execution before first paint); the acceptance criterion was corrected to the invariant that actually matters rather than the uncontrollable byte order.
+- pnpm flagged TanStack packages under "agent skills awaiting approval" — noted for owner review (`pnpm approve`), no action taken unilaterally.
+- Official-docs hardening pass implemented: `defaultNotFoundComponent` + `defaultErrorComponent` (framework fallbacks are "purposefully undesirable" per the docs) composed from `@katha/ui` `EmptyState`/`Button` — the design system's first real consumers, including the Base UI `render={<Link/>}` composition pattern. `defaultPreload: 'intent'`, favicon in `public/`, TanStack DevTools (vite plugin first + React panel) statically gated to development via `import.meta.env.DEV`.
+- Verified in dev-server HTML: unknown path renders the design-system not-found page with working home action; favicon serves 200. Verified in production build: **no devtools code in the client bundle** (grep over emitted assets).
+
+## Lessons (web shell)
+
+1. **Official docs first, starters never.** The from-scratch guide gave the correct minimal wiring; CLI starters would have imported demo content and uncontrolled versions.
+2. **Acceptance criteria must encode the real invariant, not the imagined mechanism.** "Script before stylesheet" sounded right and was both uncontrollable and unnecessary; "synchronous inline in head" is the actual correctness condition. Verify byte-level reality before writing criteria.
+3. **Direct use means direct dependency.** `lucide-react` was imported by app code while only declared in `@katha/ui` — pnpm's strict isolation correctly 500'd the page. Every package declares what it directly imports, always.
+4. **Restart dev servers after lockfile changes.** The module graph caches resolutions; a killed-and-restarted server turned a confusing 500 trail into a clean pass immediately.
+
+## Font activation (owner-directed, same unit)
+
+- Spec consolidation: owner folded the web-shell scaffold spec into this one — one branch, one unit, one spec. `docs/spec/002-web-shell-scaffold` deleted after its content merged; stale README reference corrected.
+- Fontsource variable packages pinned (`5.3.0` both, months past release-age). Inter `standard.css` chosen (wght + opsz — optical sizing is part of the selection rationale); JetBrains Mono `wght.css` (its only axis). Italics deliberately excluded until needed.
+- App owns assets, package owns tokens: imports in `apps/web/src/styles.css`, `--font-sans`/`--font-mono` in `globals.css` put the variable faces first with system chains intact as fallback.
+- x-height ratios **measured from the shipped woff2 files** with fonttools (Inter 1118/2048 = 0.546, JB Mono 550/1000 = 0.55) — no estimated numbers. `font-size-adjust: ex-height` applied per family; unsupported browsers degrade to the ordinary swap. Ascent/descent/line-gap overrides remain measurement-deferred per checklist item 5.
+- OFL licenses copied to `apps/web/public/licenses/` and verified serving 200 — redistribution requirement satisfied.
+- Verified: dev-server CSS contains both font families + the adjust rules; production build emits hashed woff2 assets (all subsets present but unicode-range-gated — browsers download only what the page's text needs, so latin-first costs nothing at runtime); licenses in dist. Workspace lint/types/boundaries/tests all green.
+
+ 1. **Measure, don't estimate.** Font metrics, contrast ratios, byte-level HTML — every time a number goes into the codebase it should come from the artifact itself. fonttools costs one pip install; invented metrics cost correctness.
+- Font implementation audited against official Tailwind v4 docs + compiled-artifact ground truth: preflight auto-derives `--default-font-family`/`--default-mono-font-family` from the theme tokens (Inter/JB Mono confirmed in compiled CSS), code elements are preflight-wired to the mono stack, `font-display: swap` and the opsz-axis files verified present. The pattern matches shadcn's own convention (app loads fonts, `--font-sans` token in `@theme inline`). `font-size-adjust` is not a shadcn/Tailwind convention but spec-correct progressive enhancement — documented as such.
+- SEO/social hardening pass (owner-reported via TanStack DevTools SEO panel): the owner-authored `SITE` constants (`url`, `ogDescription`, `twitterHandle`, `keywords`, `themeColor`) existed but were never wired — full Open Graph + Twitter card meta now in the root route head, all verified in served HTML. Meta description shortened 134 → 108 chars for the mobile SERP 3-line limit (dropped trailing sentence; copy centralized in `site.ts` for exactly this reason). `og-image.png` (1200×630, 22 KB) generated with the actual brand assets — static Inter instances derived from the shipped variable font via fonttools instancer, brand accent color from `SITE.themeColor`. og:image/og:url are absolute per the protocol — devtools image previews can't resolve them until the production domain serves the site; that is inherent to OG, not a defect.

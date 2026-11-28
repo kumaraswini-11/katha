@@ -1,0 +1,13 @@
+/* Brand fonts — the app owns font assets (the ui package stays asset-free).
+   Fontsource variable packages: one file per axis set, font-display: swap
+   built in, unicode-range subsetting means only actually-used subsets are
+   downloaded. Inter "standard" = wght + opsz axes (optical sizing is part of
+   the selection rationale). Italics deliberately excluded until needed. */
+@import "@fontsource-variable/inter/standard.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
+
+@import "@katha/ui/styles/globals.css";
+
+/* Scan this app's own source for utility classes — the package stylesheet
+   scans the package's source relative to itself; this covers ours. */
+@source "./**/*.{ts,tsx}";

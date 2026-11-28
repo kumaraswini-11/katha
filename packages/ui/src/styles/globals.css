@@ -45,13 +45,15 @@
   --color-presence-away: var(--presence-away);
   --color-presence-dnd: var(--presence-dnd);
 
-  /* Font wiring */
+  /* Font wiring — brand faces first (loaded by the consuming app, which owns
+     font assets), system chain as fallback so the tokens are correct even
+     before the webfonts arrive or in non-app consumers. */
   --font-sans:
-    ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
-    "Noto Color Emoji";
+    "Inter Variable", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+    "Segoe UI Symbol", "Noto Color Emoji";
   --font-mono:
-    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New",
-    monospace;
+    "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
   --font-heading: var(--font-sans);
 
   /* Radius scale */
@@ -172,6 +174,20 @@
 
   body {
     @apply bg-background text-foreground;
+    /* Swap-shift control: normalize fallback x-heights to the brand faces'
+       measured ratios (Inter 1118/2048 = 0.546, JetBrains Mono 550/1000 = 0.55
+       — measured from the shipped woff2 files, not estimated) so the swap
+       barely moves. Unsupported browsers degrade to the ordinary swap.
+       Finer metric overrides (ascent/descent/line-gap) are deferred to real
+       measurements — plan.md checklist item 5. */
+    font-size-adjust: ex-height 0.546;
+  }
+
+  code,
+  kbd,
+  pre,
+  samp {
+    font-size-adjust: ex-height 0.55;
   }
 
   [data-katha-root] {

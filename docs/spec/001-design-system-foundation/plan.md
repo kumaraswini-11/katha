@@ -39,10 +39,10 @@
 | Reveal origin = button rect center           | correct for keyboard activation; click coordinates are `0,0` for keyboard users                                                                       |
 | Brand fonts: Inter + JetBrains Mono          | best-evidenced chat pairing — see the deferred section below                                                                                          |
 
-## Deferred: brand fonts — Inter + JetBrains Mono (step 0.4)
+## Brand fonts — Inter + JetBrains Mono (activated in this unit)
 
-Decided in principle; implementation belongs to the web-shell step because the
-consuming app owns font asset bundling (the package stays asset-free).
+The consuming app owns font asset bundling (the package stays asset-free);
+the package owns the token wiring. Activated now that the shell exists.
 
 **Verdict:** Inter for UI text, JetBrains Mono for code. Both SIL OFL (free for
 enterprise use, self-hostable), both variable fonts — one file covers every weight.
@@ -60,7 +60,7 @@ technical voice); system-only stack (no cross-platform identity — it stays as
 the fallback); accessibility display faces as default (a user-level font
 preference can come later instead).
 
-**Implementation checklist for step 0.4:**
+**Implementation checklist:**
 
 1. Self-host via Fontsource variable packages (`@fontsource-variable/inter`,
    `@fontsource-variable/jetbrains-mono`) pinned in the catalog — no font CDN
@@ -70,3 +70,31 @@ preference can come later instead).
 3. Wire into `--font-sans` / `--font-mono` in `globals.css` — tokens already exist.
 4. Ship the OFL license files with the assets (license requirement).
 5. Decide heading-font aliasing and preload strategy with real measurements.
+
+## Web shell — research findings driving implementation
+
+- Official build-from-scratch guide: vite plugin order `tanstackStart()` then `viteReact()`; `resolve.tsconfigPaths: true` (native in current Vite); scripts `vite dev` / `vite build`; `src/router.tsx` exporting `getRouter`; `src/routes/__root.tsx` owning the document shell with `HeadContent`/`Scripts`; `routeTree.gen.ts` generated on first run.
+- Official TW4 integration: `@tailwindcss/vite` plugin; CSS enters through the root route `head()` links as a `?url` import. Monorepo pattern: the app owns a thin stylesheet importing the package CSS; `@source` directives in `packages/ui/src/styles/globals.css` are relative to that file, so package scanning stays correct regardless of importer.
+- Official not-found guidance: `notFound()` + `notFoundComponent` (`NotFoundRoute` deprecated); the router handles unmatched paths automatically; missing resources throw from loaders, not components; the framework fallback is "purposefully undesirable" so a router-wide `defaultNotFoundComponent` is required.
+- Official error guidance: `defaultErrorComponent` with the documented `reset` contract; errors must not be silently swallowed.
+- Official DevTools guidance: `devtools()` must be FIRST in the vite plugin array; React panel mounted in the root; gated to development so production bundles carry nothing. Packages are pre-1.0 / actively developed — accepted as dev-only dependencies for exactly that reason.
+- Version pinning under the 7-day rule (at scaffold time, 2026-11-28): `@tanstack/react-start@1.169.7` (Nov 19), `@tanstack/react-router@1.170.46` (Oct 22), `vite@8.3.8` (Nov 11 — **8.4.0 rejected**, 2 days old), `@vitejs/plugin-react@6.3.0` (Nov 9), `@tailwindcss/vite@4.3.5`.
+
+## Web shell — implementation steps (completed)
+
+1. Catalog pins exact; `apps/web` tagged `app` in turbo.json (may consume packages, never services); workspace deps on `@katha/ui` + `@katha/tsconfig`.
+2. `tsconfig.json` extends `@katha/tsconfig/react.json` with one documented divergence: `verbatimModuleSyntax: false` — the official guide warns it leaks server modules into client bundles. `@/*` alias per frontend rule.
+3. Shell files per the official guide: `src/router.tsx`, `src/routes/__root.tsx`, `src/routes/index.tsx`, thin `src/styles.css`, favicon in `public/`.
+4. Root document: inline `THEME_INIT_SCRIPT` in `<head>`; `data-katha-root` wrapper; `TooltipProvider` + `Toaster` per the package README contract.
+5. Router-level hardening: `defaultNotFoundComponent` + `defaultErrorComponent` composed from `@katha/ui` `EmptyState`/`Button` (first real consumers of the Base UI `render={<Link/>}` composition pattern); `defaultPreload: 'intent'`; DevTools statically gated behind `import.meta.env.DEV`.
+6. `apps/web/README.md`; verification per spec acceptance criteria including dev-server HTML inspection and production-bundle devtools grep.
+
+## Web shell — key decisions
+
+| Decision | Rationale |
+| :------- | :-------- |
+| Hand-built minimal scaffold, not the TanStack/shadcn CLI starter | starters ship demo content, opinionated add-ons, and floating versions — violating the honest-UI rule and the catalog policy; the official from-scratch guide is the correct minimal reference |
+| `verbatimModuleSyntax: false` in this app only | explicit official warning: server-bundle leakage; documented divergence from the repo preset |
+| Native `resolve.tsconfigPaths` over the plugin | one less dependency; current Vite supports it per the official guide |
+| Dev-only dependency status for pre-1.0 DevTools | the official docs warn of breaking changes; nothing production-facing may depend on them |
+| Direct-use-direct-dependency discipline | `lucide-react` imported by app code is declared in the app's own package.json — pnpm strict isolation makes anything else a runtime 500 |
