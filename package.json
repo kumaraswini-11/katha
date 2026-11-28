@@ -9,14 +9,15 @@
   },
   "scripts": {
     "build": "turbo run build",
-    "dev": "turbo run dev",
+    "dev": "node scripts/dev-clean.mjs && turbo run dev",
     "check-types": "turbo run check-types",
     "test": "turbo run test",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "ci:lint": "biome ci .",
     "boundaries": "turbo boundaries",
-    "clean": "turbo run clean"
+    "clean": "turbo run clean",
+    "dev:clean": "node scripts/dev-clean.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",

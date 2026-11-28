@@ -10,6 +10,7 @@ import { type AuthActions, authActions as defaultActions } from "./lib/auth-acti
 
 export function ForgotPasswordForm({ actions = defaultActions }: { actions?: AuthActions }) {
   const [failure, setFailure] = useState<string | null>(null);
+  const [sentTo, setSentTo] = useState<string | null>(null);
   const form = useForm<ForgotPasswordInput>({
     resolver: zodResolver(forgotPasswordSchema),
     defaultValues: { email: "" },
@@ -22,7 +23,20 @@ export function ForgotPasswordForm({ actions = defaultActions }: { actions?: Aut
     const result = await actions.requestPasswordReset(values);
     if (!result.ok) {
       setFailure(result.message);
+      return;
     }
+    setSentTo(values.email);
+  }
+
+  // Enumeration-safe by construction: the confirmation never reveals
+  // whether the address exists — same words either way (OWASP uniform response).
+  if (sentTo) {
+    return (
+      <FormFeedback variant="info" title="Check your inbox">
+        If an account exists for {sentTo}, we've sent a reset link. It expires shortly and can only
+        be used once.
+      </FormFeedback>
+    );
   }
 
   return (

@@ -18,6 +18,7 @@
     "react": "catalog:",
     "react-dom": "catalog:",
     "@katha/contracts": "workspace:*",
+    "better-auth": "catalog:",
     "@hookform/resolvers": "catalog:",
     "react-hook-form": "catalog:",
     "zod": "catalog:"
