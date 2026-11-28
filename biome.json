@@ -47,6 +47,14 @@
       }
     }
   },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  },
+  "tailwind": {
+    "stylesheet": "./packages/ui/src/styles/globals.css"
+  },
   "javascript": {
     "formatter": {
       "quoteStyle": "single",

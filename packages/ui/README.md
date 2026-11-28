@@ -1,0 +1,80 @@
+# `@katha/ui`
+
+Source-owned, accessible UI primitives for Katha web applications. Components are generated from the shadcn/ui Base UI registry and then treated as Katha-owned source: they must pass the same Biome, TypeScript, testing, and architectural checks as handwritten code.
+
+## Exports
+
+```ts
+import { Button } from '@katha/ui/components/shadcn-ui/button';
+import { cn } from '@katha/ui/lib/utils';
+```
+
+```css
+@import "@katha/ui/styles/globals.css";
+```
+
+This package is a Just-in-Time internal package. It intentionally has no compile step; the consuming web application's bundler compiles the TypeScript and CSS source. React and React DOM are peer dependencies so the application owns the single React instance.
+
+## Component layers
+
+Components are organized by origin and composition level, not by a strict atomic-design taxonomy:
+
+```text
+src/
+├── components/
+│   ├── shadcn-ui/        # CLI-generated registry primitives (atoms: button, input, label, ...)
+│   └── ...               # Handwritten shared compositions (molecules+: form fields, toolbars, ...)
+├── hooks/                # Reusable React hooks
+├── lib/                  # Utilities such as cn re-exports
+└── styles/               # Tailwind v4 theme tokens and global CSS
+```
+
+- `components/shadcn-ui/` files are generated and managed through the shadcn CLI. Treat them as the indivisible primitive layer; customize them in place, but never hand-copy a registry component here.
+- Compositions live directly in `components/` as flat files, or in a domain subfolder (for example `components/forms/`) once a group emerges. They are built from `shadcn-ui/` primitives. When a UI element is reused in more than one place, it belongs here — not in an application, and not as a forked primitive.
+- Do not force components into rigid atom/molecule/organism folders. Composition level is a mental model; the `shadcn-ui/` boundary is the only structural one.
+
+## Component lookup order
+
+When a UI element is needed:
+
+1. Use what already exists in this package — check `src/components/shadcn-ui/` and `src/components/` first.
+2. If nothing fits, check the official shadcn/ui registry for a component that suits the requirement and add it with the CLI (below). Never hand-copy a component that exists in the registry.
+3. Build custom only when neither covers the need. Custom components live in `src/components/`, compose `src/components/shadcn-ui/` primitives, and use the shared `cn` utility.
+
+## Styling and accessibility
+
+- Tailwind CSS v4 theme tokens live in `src/styles/globals.css`.
+- Theme values use semantic CSS variables with light and `.dark` overrides.
+- `shadcn/tailwind.css` remains a catalog-pinned dependency for shared Tailwind variants and utilities. Ejecting it is a separate architectural decision.
+- Put `data-katha-root` on the application root element. It applies `isolation: isolate` so Base UI portals layer predictably.
+- Compose elements through Base UI's `render` prop. Do not use Radix-only `asChild` examples.
+- Preserve keyboard behavior, focus-visible styles, accessible names, and semantic HTML when editing generated components.
+
+## Adding components
+
+Generate components into this package, never directly into an application:
+
+```bash
+pnpm dlx shadcn@4.23.0 add <component> -c packages/ui --yes
+pnpm lint:fix
+pnpm --filter @katha/ui check-types
+pnpm --filter @katha/ui test
+```
+
+After generation, inspect the diff before accepting it:
+
+1. Imports must use `@katha/ui/...` or the catalog-pinned `cn` package, never the `@workspace` placeholder.
+2. New external dependencies must be pinned in the root pnpm catalog and consumed with `catalog:`.
+3. Generated formatting must be normalized by Biome.
+4. Add only components required by the current product surface; do not vendor the entire registry preemptively.
+
+## Ownership boundaries
+
+`@katha/ui` contains generic presentational primitives (`src/components/shadcn-ui/`), shared composed components (`src/components/`), hooks, utilities, and design tokens only. Application routes, feature state, authentication logic, API clients, and backend contracts do not belong here.
+
+## Commands
+
+```bash
+pnpm --filter @katha/ui check-types
+pnpm --filter @katha/ui test
+```
