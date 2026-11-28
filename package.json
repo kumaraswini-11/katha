@@ -16,7 +16,8 @@
     "lint:fix": "biome check --write .",
     "ci:lint": "biome ci .",
     "boundaries": "turbo boundaries",
-    "clean": "turbo run clean"
+    "clean": "turbo run clean",
+    "dev:clean": "node scripts/dev-clean.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",
