@@ -15,12 +15,12 @@ import {
   Users,
 } from "lucide-react";
 
-import { ChatPreview } from "@/components/marketing/chat-preview";
-import { FeatureCard } from "@/components/marketing/feature-card";
-import { MobileCta } from "@/components/marketing/mobile-cta";
-import { RoleTabs } from "@/components/marketing/role-tabs";
-import { Section, SectionHeading } from "@/components/marketing/section";
-import { Steps } from "@/components/marketing/steps";
+import { ChatPreview } from "@/features/marketing/chat-preview";
+import { FeatureCard } from "@/features/marketing/feature-card";
+import { MobileCta } from "@/features/marketing/mobile-cta";
+import { RoleTabs } from "@/features/marketing/role-tabs";
+import { Section, SectionHeading } from "@/features/marketing/section";
+import { Steps } from "@/features/marketing/steps";
 
 export const Route = createFileRoute("/(marketing)/_marketing/")({
   head: () => ({
