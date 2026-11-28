@@ -1,4 +1,14 @@
 export {
+  type ForgotPasswordInput,
+  forgotPasswordSchema,
+  type ResetPasswordInput,
+  resetPasswordSchema,
+  type SignInInput,
+  signInSchema,
+  type SignUpInput,
+  signUpSchema,
+} from './auth.js';
+export {
   CLAIMS_HEADER,
   type ClaimAudience,
   ClaimAudienceSchema,
