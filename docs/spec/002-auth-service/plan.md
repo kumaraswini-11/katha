@@ -15,6 +15,15 @@
 - **Neon later, Docker now (owner decision):** DATABASE_URL env-driven from day one — Neon migration at project completion is a connection-string swap, zero code change. No Neon serverless driver now; plain `pg` Pool.
 - **Resend later, SMTP now (owner decision):** Mailpit in docker-compose (maintained MailHog successor — SMTP capture + web UI at :8025). EmailSender interface: `send(to, subject, html)` — Resend implementation later is a new file behind the same interface, not a refactor.
 
+## Fastify research baseline (official docs, 2026-11-28)
+
+- **Official production recommendations** (fastify.dev/docs/latest/Guides/Recommendations): reverse proxy in front in production — for us that role belongs to api-gateway (0.3), reinforcing the roadmap order; direct exposure in dev is fine.
+- **Schema validation is the official security posture**: "a web framework is the first point of contact with untrusted data and must act as the first line of defense." Every custom route carries a JSON Schema for body/query/params — compiled by Ajv, zero-drift. Note: Better Auth endpoints validate internally; our custom surface (health) is tiny but follows the rule.
+- **Never async work in validators** (DoS vector per official warning) — hooks for that.
+- **Plugin ecosystem is official-first**: `@fastify/cors`, `@fastify/helmet`, `@fastify/rate-limit`, `@fastify/sensible` are the standardized security baseline — adopt the official plugins rather than hand-rolled middleware.
+- **Swagger/OpenAPI verdict — deliberately NOT adopted for this service**: nearly the entire API surface is Better Auth's catch-all handler, not schema-carrying Fastify routes, so `@fastify/swagger` would document almost nothing. Better Auth ships its own `openAPI` plugin exposing its endpoint schemas — that is the correct documentation source if needed. Aggregated API documentation becomes meaningful at the gateway (0.3+); recorded as a deviation-reviewed decision, not an oversight.
+- Prototype-poisoning mitigation is built into Fastify core (official guide) — no action beyond keeping framework current.
+
 ## Implementation order (draft — refine during implementation)
 
 1. Infrastructure first: docker-compose Postgres + Mailpit, service database + least-privilege user, `.env.example`.
@@ -36,3 +45,21 @@
 | `packages/transactional` shared, not inside auth-service     | official React Email monorepo pattern + notification-service (step 3) will consume it — correct owner from day one |
 | Mailpit over MailHog                                         | actively maintained successor, same zero-config SMTP capture                                                       |
 | `pg` Pool now, Neon later via env swap                       | no serverless driver complexity before it is needed; DATABASE_URL is the single seam                               |
+
+## Deferred hardening ledger
+
+Items deliberately sequenced to later roadmap steps — recorded here so they
+cannot be silently forgotten:
+
+- **Rate-limit storage is `memory`** (per-instance, resets on restart). Correct
+  for single-process dev; wrong for production multi-instance. When Redis
+  arrives with the api-gateway (step 0.3), switch Better Auth to
+  `secondary-storage` rate limiting and session caching — the skill-documented
+  production posture.
+
+- **Password hashing is Argon2id** (`@node-rs/argon2`, 64 MiB / t=3 / p=1 —
+  documented reference parameters exceeding RFC 9106 minimums), replacing the
+  scrypt default. Chosen before real users exist because hashes are NOT
+  portable across algorithms: any future switch is a migration project
+  (re-hash-on-next-sign-in or forced resets), never a config flip. Pre-existing
+  dev/test users with scrypt hashes cannot sign in — reset or recreate them.

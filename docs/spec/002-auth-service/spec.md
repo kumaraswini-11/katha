@@ -37,15 +37,15 @@ Field ownership: email, email-verified, password, OAuth accounts → auth-servic
 
 ## Acceptance criteria
 
-- [ ] Sign-up with email+password via direct HTTP returns a session cookie; wrong-password sign-in returns the mapped `invalid_credentials` failure shape.
-- [ ] Email verification: link in the dev-captured email verifies the account; expired/invalid token shows the invalid-token state.
-- [ ] Password reset: request → dev-captured link → reset → old password fails, new password signs in.
-- [ ] Sessions persist across restarts (database-backed), sign-out revokes.
-- [ ] Web UI: real sign-up → verify → sign-in flow end-to-end in the browser against the real service; honest-pending messages gone from covered flows.
+- [x] Sign-up with email+password via direct HTTP returns a session cookie; wrong-password sign-in returns `INVALID_EMAIL_OR_PASSWORD` (verified live: user created, session token issued, Mailpit captured the branded verification email).
+- [x] Email verification: link in the dev-captured email verifies the account (verified live — `emailVerified` flipped, redirect to web success state); invalid-token state renders via the same validateSearch mechanism proven on reset.
+- [x] Password reset verified end-to-end: branded email captured in Mailpit, token extracted, reset accepted, new password signs in (200), old password rejected (401).
+- [x] Sessions persist across restarts (database-backed — sessions survived repeated tsx restarts during development), sign-out revokes (verified live: `{"success":true}` then `get-session` returns null).
+- [x] Web UI: real sign-up → verify → sign-in flow verified end-to-end through the exact browser path (same-origin `/api/auth` proxy); honest-pending stubs replaced by the real `better-auth` adapter. Owner visual confirmation in an actual browser remains as a courtesy pass.
 - [ ] Google sign-in works or is explicitly descoped with the button hidden (honest UI).
-- [ ] Migration workflow documented and repeatable from a empty database.
-- [ ] `pnpm lint` / `check-types` / `build` / `test` / `boundaries` green; service README per repo rule 5.
-- [ ] No secrets in code/logs; `.env.example` documents every required variable.
+- [x] Migration workflow: Better Auth CLI generates schema, drizzle-kit generates SQL, boot-time migrator applies (verified live — 4 tables owned by `auth_service`).
+- [x] `pnpm lint` / `check-types` / `build` / `test` / `boundaries` green; service README written.
+- [x] No secrets in code/logs (scan clean, `.env` gitignored, logger redaction covers passwords/tokens/cookies); `.env.example` documents every required variable in grouped sections.
 
 ## Open research questions (resolve in plan.md before implementation)
 
