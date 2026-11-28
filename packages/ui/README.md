@@ -51,6 +51,13 @@ When a UI element is needed:
 - Preserve keyboard behavior, focus-visible styles, accessible names, and semantic HTML when editing generated components.
 - The consuming application must wrap its root with `TooltipProvider` (from `components/shadcn-ui/tooltip`) and mount the `Toaster` viewport (from `components/shadcn-ui/toast`) for tooltips and toast notifications to render.
 
+## Theming
+
+- Light/dark theming is class-based: the `.dark` class on `<html>` activates the dark token set (`@custom-variant dark` in `globals.css`). `color-scheme` follows the class so scrollbars and native controls match the active theme.
+- `lib/theme.ts` is the SSR-safe core: `resolveInitialTheme` (stored choice wins, otherwise system), `setTheme`/`toggleTheme` (apply + persist to `localStorage`), and `THEME_INIT_SCRIPT`.
+- The consuming app **must inline `THEME_INIT_SCRIPT` in `<head>` before first paint** — otherwise users see a flash of the wrong theme (FOUC). In TanStack Start this goes in the root document shell as a raw `<script>` tag.
+- `components/theme-toggle` is the ready-made toggle button. Its icon crossfade is pure CSS driven by the `.dark` class, so it carries no client state and cannot hydration-mismatch. When the browser supports the View Transitions API, the switch renders as a circular reveal emanating from the button — the browser animates two compositor snapshots in a single repaint; `prefers-reduced-motion` users and unsupported browsers get an instant switch instead. The reveal geometry is driven by the `--theme-reveal-*` custom properties and the keyframes in `globals.css`.
+
 ## Adding components
 
 Generate components into this package, never directly into an application:

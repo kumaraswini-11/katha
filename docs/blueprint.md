@@ -23,7 +23,8 @@
   new service or cross-service contract → `spec.md` + `plan.md` +
   `journal.md`; ordinary feature inside one service → short spec
   with acceptance criteria; fix/chore → commit message only.
-- **Naming:** `research/00x` = background research documents.
+- **Naming:** `docs/research/NNN` = background research documents.
+  `docs/spec/NNN` = execution specs (`spec.md` + `plan.md` + `journal.md`).
   `D1…D13` (§12) = this project's decisions.
 
 ---
