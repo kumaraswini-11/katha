@@ -15,20 +15,17 @@ _An enterprise-grade monorepo foundation for a phased, event-driven microservice
 [![Vitest](https://img.shields.io/badge/Vitest-5-18181B?style=flat-square&logo=vitest&logoColor=white)](https://vitest.dev/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-18181B?style=flat-square)](./LICENSE)
 
-<br />
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.3-18181B?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-4.23-18181B?style=flat-square&logo=shadcnui&logoColor=white)](https://ui.shadcn.com/)
+[![Base UI](https://img.shields.io/badge/Base_UI-1.9-18181B?style=flat-square)](https://base-ui.com/)
 
 [![Fastify](https://img.shields.io/badge/Fastify_v5-planned-52525B?style=flat-square&logo=fastify&logoColor=white)](https://fastify.dev/)
 [![TanStack Start](https://img.shields.io/badge/TanStack_Start-planned-52525B?style=flat-square)](https://tanstack.com/start)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_v4-planned-52525B?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-planned-52525B?style=flat-square&logo=shadcnui&logoColor=white)](https://ui.shadcn.com/)
 [![Better Auth](https://img.shields.io/badge/Better_Auth-planned-52525B?style=flat-square&logo=betterauth&logoColor=white)](https://www.better-auth.com/)
 [![WebSocket ws](https://img.shields.io/badge/WebSocket_ws-planned-52525B?style=flat-square)](https://github.com/websockets/ws)
 [![PostgreSQL Drizzle](https://img.shields.io/badge/PostgreSQL_Drizzle-planned-52525B?style=flat-square&logo=postgresql&logoColor=white)](https://orm.drizzle.team/)
 [![Redis](https://img.shields.io/badge/Redis-planned-52525B?style=flat-square&logo=redis&logoColor=white)](https://redis.io/)
 [![Apache Kafka](https://img.shields.io/badge/Apache_Kafka-planned-52525B?style=flat-square&logo=apachekafka&logoColor=white)](https://kafka.apache.org/)
-
-<br />
-<sub>Dark badges are active workspace tooling; gray badges are planned stack components.</sub>
 
 </div>
 
@@ -44,8 +41,9 @@ that are enforced rather than implied. The repository is intentionally developed
 a time, with every significant trade-off captured in versioned architecture documentation.
 
 > **Repository status:** **Step 0.1 — workspace foundation complete.** The shared packages,
-> toolchain, architecture blueprint, and CI are in place. `apps/` and `services/` are deliberate
-> placeholders; no deployable application or backend service has been scaffolded yet.
+> toolchain, architecture blueprint, CI, and non-deployable `@katha/ui` design-system foundation
+> are in place. `apps/` and `services/` are deliberate placeholders; no deployable application or
+> backend service has been scaffolded yet.
 
 ---
 
@@ -63,6 +61,7 @@ The current codebase is the verified foundation on which the first service will 
 | Configuration            | Fail-fast environment parsing that reports invalid fields without exposing secret values |
 | Observability foundation | Pino logger factory with service metadata, severity labels, timestamps, and redaction    |
 | Continuous integration   | GitHub Actions workflow for install, lint, boundaries, typecheck, build, and tests       |
+| Design-system foundation | Source-owned shadcn/ui primitives built on Base UI, Tailwind CSS v4, and semantic tokens |
 | Architecture decisions   | Canonical blueprint plus supporting research documents under `docs/`                     |
 
 ### Shared packages
@@ -73,9 +72,11 @@ The current codebase is the verified foundation on which the first service will 
 | `@katha/contracts` | Pure Zod schemas and constants shared across edge and service boundaries             |
 | `@katha/config`    | Typed environment validation with secret-safe error reporting                        |
 | `@katha/logger`    | Structured JSON logging with redaction of credentials and internal claims            |
+| `@katha/ui`        | Source-owned accessible UI primitives, design tokens, and Tailwind v4 theme          |
 
-Each package includes its own `README.md`, tests where meaningful, and independent build,
-typecheck, and test tasks.
+Each package includes its own `README.md`, tests where meaningful, and independent typecheck and
+test tasks. Compiled packages also expose explicit build tasks; `@katha/ui` is intentionally a
+Just-in-Time source package consumed by future web bundlers.
 
 ---
 
@@ -87,9 +88,9 @@ requires them. They are **not implemented yet**:
 ```mermaid
 flowchart TD
     Browser["Browser"] --> Edge["Caddy edge routing"]
-    Edge --> Web["web<br/>TanStack Start"]
-    Edge --> Gateway["api-gateway<br/>sessions, claims, rate limits"]
-    Edge --> Realtime["realtime-service<br/>sockets, presence, typing"]
+    Edge --> Web["web (TanStack Start)"]
+    Edge --> Gateway["api-gateway (sessions, claims, rate limits)"]
+    Edge --> Realtime["realtime-service (sockets, presence, typing)"]
 
     Gateway --> Auth["auth-service"]
     Gateway --> User["user-service"]
@@ -137,6 +138,10 @@ The future chat implementation is designed around explicit correctness guarantee
 | Zod 4          | Runtime-validated contracts and environment schemas                  |
 | Pino 10        | High-performance structured JSON logging                             |
 | Vitest 5       | Unit and integration test runner                                     |
+| React 19       | UI component runtime for the shared design-system package            |
+| Tailwind CSS 4 | CSS-first utility styling and semantic design tokens                 |
+| shadcn/ui      | Source-owned component generation workflow                           |
+| Base UI        | Accessible, unstyled primitive behavior beneath the design system    |
 | GitHub Actions | Continuous verification on pushes and pull requests                  |
 
 ### Planned by implementation phase
@@ -145,7 +150,6 @@ The future chat implementation is designed around explicit correctness guarantee
 | :----------------------------- | :---------------------------------------------------------------------- |
 | Fastify v5                     | Backend HTTP services and gateway proxying                              |
 | TanStack Start + Router + Vite | Web application shell and typed client routing                          |
-| Tailwind CSS v4 + shadcn/ui    | Accessible, composable product UI                                       |
 | PostgreSQL + Drizzle ORM       | Relational data owned independently by each service                     |
 | Redis                          | Presence, ephemeral fan-out, rate limits, caches, and BullMQ state      |
 | Kafka (KRaft)                  | Durable domain-event streaming and replayable integration log           |
@@ -156,7 +160,9 @@ The future chat implementation is designed around explicit correctness guarantee
 | OpenTelemetry                  | Distributed traces and service-level observability                      |
 | Testcontainers + Playwright    | Infrastructure-backed integration tests and critical-browser journeys   |
 
-No planned dependency is installed before the roadmap step that first needs it.
+Deployable application and service dependencies are introduced with the roadmap step that first
+needs them. Non-deployable shared packages may be prepared independently when they do not scaffold
+a future deployable; `@katha/ui` is the first such package.
 
 ---
 
@@ -170,7 +176,8 @@ katha/
 │   ├── tsconfig/            # Shared TypeScript compiler presets
 │   ├── contracts/           # Shared Zod contracts for claims, errors, and health
 │   ├── config/              # Safe environment parsing and base service env schema
-│   └── logger/              # Shared Pino logger factory with sensitive-data redaction
+│   ├── logger/              # Shared Pino logger factory with sensitive-data redaction
+│   └── ui/                  # Source-owned Base UI/shadcn primitives and design tokens
 ├── docs/
 │   ├── blueprint.md         # Canonical architecture and decision record
 │   ├── initial-blueprint-draft.md
@@ -286,7 +293,7 @@ The authoritative security design is in [`docs/blueprint.md`](./docs/blueprint.m
 | 0.1  | Repository foundation, shared packages, boundaries, CI             | **Complete** |
 | 0.2  | `auth-service` with Better Auth, credentials, and sessions         | Planned      |
 | 0.3  | `api-gateway` with session checks, claims, and rate limiting       | Planned      |
-| 0.4  | Web shell with authentication screens and design foundation        | Planned      |
+| 0.4  | Web shell with authentication screens using `@katha/ui`            | Planned      |
 | 1.1  | `workspace-service` for workspaces, members, roles, channels       | Planned      |
 | 1.2  | `message-service` with ordering, history, reactions, outbox        | Planned      |
 | 1.3  | `realtime-service` with ticket-authenticated socket fan-out        | Planned      |
