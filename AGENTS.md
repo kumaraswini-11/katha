@@ -46,3 +46,7 @@ pnpm test                     # Run Vitest unit/integration tests
    - **If nothing fits, use the shadcn/ui registry:** find a component that suits the requirement and add it with the shadcn CLI into `packages/ui` — never hand-copy a component that exists in the registry.
    - **Build custom only as the last resort.** Custom composed components live directly in `packages/ui/src/components/` (or a domain subfolder inside it), compose `src/components/shadcn-ui/` primitives, and merge classes through the shared `cn` utility — never fork a primitive to create a composition.
    - **Atomic design is a mental model, not a folder structure.** Think in atoms → molecules when composing, but never create `atoms/`, `molecules/`, or `organisms/` directories — the only structural boundary is generated primitives (`shadcn-ui/`) versus handwritten compositions (`components/`).
+
+## Environment Notes
+
+- Windows + Python file writes: Python text-mode `open(p, "w")` emits CRLF, which Biome rejects — write with `newline=""` or run `pnpm lint:fix` after Python file edits.

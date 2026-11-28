@@ -59,7 +59,11 @@ function RootComponent() {
 
 function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en">
+    // suppressHydrationWarning: the blocking theme script legitimately
+    // mutates this element's class before hydration (dark/no-dark depends on
+    // localStorage + OS preference, unknowable during SSR). This is the one
+    // documented use of the escape hatch — the same pattern next-themes uses.
+    <html lang="en" suppressHydrationWarning>
       <head>
         {/* Theme init must run before the stylesheet applies — inline, synchronous, tiny. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
