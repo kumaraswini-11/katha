@@ -1,3 +1,5 @@
+# Editor-agnostic formatting defaults shared by all contributors.
+# These settings mirror Biome so editors produce compliant files before lint runs.
 root = true
 
 [*]
@@ -8,5 +10,6 @@ indent_size = 2
 insert_final_newline = true
 trim_trailing_whitespace = true
 
+# Preserve intentional trailing spaces used for Markdown hard line breaks.
 [*.md]
 trim_trailing_whitespace = false

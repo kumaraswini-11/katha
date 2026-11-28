@@ -1,1 +1,4 @@
+# Keep text files LF-terminated across Windows, macOS, and Linux.
+# EditorConfig and Biome expect LF; without this, Windows CRLF checkouts
+# can fail formatting checks and create noisy cross-platform diffs.
 * text=auto eol=lf
