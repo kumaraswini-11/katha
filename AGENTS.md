@@ -41,6 +41,8 @@ pnpm test                     # Run Vitest unit/integration tests
    - Design for reuse and scale (an enterprise-grade codebase, not demo code).
    - Apply UI/UX best practices by default: semantic HTML, accessibility (ARIA, keyboard navigation, contrast), responsive-first layout, and honest UI (no dead controls).
    - Use correct domain terminology and user-friendly copy. When unsure of the idiomatic pattern for a library/framework, check its official docs before implementing.
+     7.5. **Official documentation takes priority.** When official docs, official examples, or a framework's own guidance describe a pattern, structure, or naming, follow them by default — community alternatives, personal preference, and even repo-local habit yield to official guidance. Deviations are allowed only with a documented, concrete reason (recorded in the unit's spec), never silently. When unsure of the idiomatic pattern, check the official docs before implementing — and prefer the newest applicable official source.
+
 8. **UI Component Lookup Order (`@katha/ui`):**
    - **First, reuse what exists in `packages/ui`:** check CLI-generated primitives in `src/components/shadcn-ui/` and shared composed components directly in `src/components/` before building anything.
    - **If nothing fits, use the shadcn/ui registry:** find a component that suits the requirement and add it with the shadcn CLI into `packages/ui` — never hand-copy a component that exists in the registry.
