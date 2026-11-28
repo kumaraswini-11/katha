@@ -1,7 +1,7 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 /** Health state reported by a service or individual dependency probe. */
-export const HealthStatusSchema = z.enum(['ok', 'degraded', 'down']);
+export const HealthStatusSchema = z.enum(["ok", "degraded", "down"]);
 export type HealthStatus = z.infer<typeof HealthStatusSchema>;
 
 /** Standardized `/health` and `/ready` response payload across all services. */

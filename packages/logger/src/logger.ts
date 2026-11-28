@@ -3,19 +3,19 @@ import pino, {
   type LevelWithSilent,
   type Logger,
   type LoggerOptions,
-} from 'pino';
+} from "pino";
 
 /** Sensitive field paths redacted across all HTTP, gRPC, Kafka, and worker logs. */
 export const DEFAULT_REDACT_PATHS: readonly string[] = [
-  'password',
-  '*.password',
-  'confirmPassword',
-  'token',
-  '*.token',
-  'secret',
-  '*.secret',
-  'req.headers.authorization',
-  'req.headers.cookie',
+  "password",
+  "*.password",
+  "confirmPassword",
+  "token",
+  "*.token",
+  "secret",
+  "*.secret",
+  "req.headers.authorization",
+  "req.headers.cookie",
   'req.headers["set-cookie"]',
   'req.headers["x-katha-claims"]',
 ];
@@ -36,7 +36,7 @@ export interface CreateLoggerOptions {
  * Kafka consumers, BullMQ workers, and gRPC servers.
  */
 export function createLoggerOptions(options: CreateLoggerOptions): LoggerOptions {
-  const level = options.level ?? 'info';
+  const level = options.level ?? "info";
   const paths = [...DEFAULT_REDACT_PATHS, ...(options.redactPaths ?? [])];
 
   return {
@@ -46,7 +46,7 @@ export function createLoggerOptions(options: CreateLoggerOptions): LoggerOptions
     },
     redact: {
       paths,
-      censor: '[REDACTED]',
+      censor: "[REDACTED]",
     },
     formatters: {
       level(label) {

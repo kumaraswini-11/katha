@@ -16,6 +16,9 @@ coverage/
 .env.*
 !.env.example
 
+# Agent-tooling compatibility symlinks (machine-local; skills live in .agents/)
+.claude/
+
 # OS & editor artifacts
 .DS_Store
 Thumbs.db

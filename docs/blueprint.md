@@ -9,9 +9,12 @@
 
 ## Working rules
 
-- **One deployable at a time.** Nothing is scaffolded before its
-  step in §10. Infrastructure (Redis, Kafka, object storage, Mongo)
-  is added to docker-compose in the step that first needs it.
+- **One deployable at a time.** No deployable application, service,
+  or infrastructure is scaffolded before its step in §10. Infrastructure
+  (Redis, Kafka, object storage, Mongo) is added to docker-compose in the
+  step that first needs it. Non-deployable shared packages may be prepared
+  independently; `@katha/ui` is explicitly allowed before step 0.4 because
+  it is a design-system package, while `apps/web` still waits for step 0.4.
 - **Small, single-purpose commits** (conventional commits).
 - **Versions:** latest stable release at the moment a dependency is
   added, at least 7 days old, pinned exactly in the pnpm catalog.
@@ -20,8 +23,9 @@
   new service or cross-service contract → `spec.md` + `plan.md` +
   `journal.md`; ordinary feature inside one service → short spec
   with acceptance criteria; fix/chore → commit message only.
-- **Naming:** `research/00x` = background research documents.
-  `D1…D12` (§12) = this project's decisions.
+- **Naming:** `docs/research/NNN` = background research documents.
+  `docs/spec/NNN` = execution specs (`spec.md` + `plan.md` + `journal.md`).
+  `D1…D13` (§12) = this project's decisions.
 
 ---
 
@@ -313,7 +317,7 @@ one meets its exit.
 | 0.1  | Repo: Turborepo + pnpm catalog + Biome + `turbo boundaries` + shared config/contracts libs + CI | —              | lint/typecheck/boundaries/test green in CI |
 | 0.2  | auth-service (Better Auth, email+password, sessions)                                            | Postgres       | signup/login via direct HTTP               |
 | 0.3  | api-gateway (proxy, session check, claims mint, rate limit)                                     | Redis          | claims verified by a test service          |
-| 0.4  | web shell (TanStack Start, design system, auth screens)                                         | Caddy (local)  | signup → login → empty shell, e2e          |
+| 0.4  | web shell (TanStack Start, auth screens using `@katha/ui`)                                      | Caddy (local)  | signup → login → empty shell, e2e          |
 | 1.1  | workspace-service (workspaces, members, roles, channels)                                        | —              | create workspace + channel, invite member  |
 | 1.2  | message-service (send, seq, history, reactions, outbox)                                         | Kafka          | gap-free seq under concurrent sends        |
 | 1.3  | realtime-service (ws, ticket auth, fanout)                                                      | —              | 2 users chat live                          |
@@ -333,23 +337,24 @@ voice/video, bots, federation, native mobile, search service, K8s.
 
 ## 11. Stack decisions (one line each)
 
-| Choice                           | Why                                                                                | Rejected                                                       |
-| -------------------------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| Turborepo over Nx                | framework-agnostic, native `turbo boundaries` tags, zero ESLint overhead           | Nx (ESLint+Prettier first-class; heavy), polyrepo (coord cost) |
-| pnpm + catalog                   | strict isolation, single-version policy                                            | Bun (maturing workspaces)                                      |
-| Fastify v5 over Express / NestJS | explicit, built-in Pino JSON logs, native Zod type-provider, `@fastify/http-proxy` | Express 5 (manual validation/logging), NestJS (heavy DI)       |
-| TanStack Start                   | typed routes, Vite loop, SSR when needed; SEO irrelevant behind auth               | Next.js (SSR dead weight), Vite+RR (fallback)                  |
-| Biome (pure, no ESLint/Prettier) | single Rust tool for all lint/format; `turbo boundaries` handles module boundaries | ESLint+Prettier; dual Biome+ESLint hybrid                      |
-| Drizzle                          | SQL-transparent, lightweight                                                       | Prisma (heavier abstraction)                                   |
-| Kafka ≥ 4.2 (KRaft)              | replayable log, offsets, partition ordering                                        | RabbitMQ (no replay), NATS (2nd broker)                        |
-| `@confluentinc/kafka-javascript` | maintained, Confluent-supported, prebuilt binaries (Windows x64, Linux arm64)      | KafkaJS (no release since 2023)                                |
-| BullMQ                           | delays/priorities/repeatable jobs                                                  | Kafka share groups (broker GA, Node client preview only)       |
-| gRPC service-to-service          | typed contracts, deadlines, streaming-ready                                        | gRPC at the edge (translating gateway)                         |
-| `ws` (raw)                       | full protocol control — we own reconnect/resume                                    | Socket.io (documented alternative if productivity wins)        |
-| Better Auth (core only)          | users + sessions + OAuth, self-hosted, Drizzle adapter                             | org plugin (§3), Auth.js, Keycloak (external dep early)        |
-| React Email                      | type-safe JSX→HTML templates; transport swappable via BullMQ jobs                  | hand-built HTML, SendGrid-only                                 |
-| Vitest/Testcontainers/Playwright | unit/integration against real Postgres/Redis/Kafka; few critical-journey e2e       | mocks for owned infrastructure                                 |
-| OpenTelemetry                    | traces across gateway → service → Kafka → socket; RED metrics; backend is config   | vendor SDKs in code                                            |
+| Choice                            | Why                                                                                        | Rejected                                                       |
+| --------------------------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
+| Turborepo over Nx                 | framework-agnostic, native `turbo boundaries` tags, zero ESLint overhead                   | Nx (ESLint+Prettier first-class; heavy), polyrepo (coord cost) |
+| pnpm + catalog                    | strict isolation, single-version policy                                                    | Bun (maturing workspaces)                                      |
+| Fastify v5 over Express / NestJS  | explicit, built-in Pino JSON logs, native Zod type-provider, `@fastify/http-proxy`         | Express 5 (manual validation/logging), NestJS (heavy DI)       |
+| TanStack Start                    | typed routes, Vite loop, SSR when needed; SEO irrelevant behind auth                       | Next.js (SSR dead weight), Vite+RR (fallback)                  |
+| Tailwind v4 + shadcn/ui + Base UI | source-owned accessible primitives, CSS-first semantic tokens, no opaque component runtime | Radix-only shadcn examples, opaque component libraries         |
+| Biome (pure, no ESLint/Prettier)  | single Rust tool for all lint/format; `turbo boundaries` handles module boundaries         | ESLint+Prettier; dual Biome+ESLint hybrid                      |
+| Drizzle                           | SQL-transparent, lightweight                                                               | Prisma (heavier abstraction)                                   |
+| Kafka ≥ 4.2 (KRaft)               | replayable log, offsets, partition ordering                                                | RabbitMQ (no replay), NATS (2nd broker)                        |
+| `@confluentinc/kafka-javascript`  | maintained, Confluent-supported, prebuilt binaries (Windows x64, Linux arm64)              | KafkaJS (no release since 2023)                                |
+| BullMQ                            | delays/priorities/repeatable jobs                                                          | Kafka share groups (broker GA, Node client preview only)       |
+| gRPC service-to-service           | typed contracts, deadlines, streaming-ready                                                | gRPC at the edge (translating gateway)                         |
+| `ws` (raw)                        | full protocol control — we own reconnect/resume                                            | Socket.io (documented alternative if productivity wins)        |
+| Better Auth (core only)           | users + sessions + OAuth, self-hosted, Drizzle adapter                                     | org plugin (§3), Auth.js, Keycloak (external dep early)        |
+| React Email                       | type-safe JSX→HTML templates; transport swappable via BullMQ jobs                          | hand-built HTML, SendGrid-only                                 |
+| Vitest/Testcontainers/Playwright  | unit/integration against real Postgres/Redis/Kafka; few critical-journey e2e               | mocks for owned infrastructure                                 |
+| OpenTelemetry                     | traces across gateway → service → Kafka → socket; RED metrics; backend is config           | vendor SDKs in code                                            |
 
 ### Why these choices belong together (Decision Evolution)
 
@@ -393,6 +398,7 @@ headers and the WS ticket. Collector + backend arrive in Phase 5.
 | D10 | Fastify v5                     | Express 5 if a specific middleware strictly requires Express — use `@fastify/otel` (not deprecated `@opentelemetry/instrumentation-fastify`) and native Web `Request` bridge for Better Auth |
 | D11 | Object storage engine          | Chosen at Phase 4 against the S3 features media-service needs (presigned PUT, multipart). Code depends on the S3 API only                                                                    |
 | D12 | Membership only in workspace   | Revisit the Better Auth org plugin only if it gains transaction-scoped hooks AND the duplication argument no longer holds                                                                    |
+| D13 | JIT `@katha/ui` source package | Compile the UI package explicitly if cross-app bundling, type resolution, or artifact reuse becomes friction                                                                                 |
 
 ---
 
@@ -413,4 +419,6 @@ Apache Kafka 4.2 release notes (KIP-932) · librdkafka changelog ·
 BullMQ docs · TanStack Start advisory GHSA-qx66-fv34-fjm8 ·
 Better Auth docs (CLI, database hooks, JWT plugin) and issues 10202
 and 10829 · Oracle Always Free resources · MinIO repository
-notice · Turborepo boundaries docs · Fastify v5 + `@fastify/otel` + Better Auth Fastify docs.
+notice · Turborepo boundaries docs · Fastify v5 + `@fastify/otel` +
+Better Auth Fastify docs · shadcn/ui monorepo and CLI docs · Base UI
+composition/styling/accessibility docs · Tailwind CSS v4 source-detection docs.

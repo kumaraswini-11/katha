@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "@katha/tsconfig/react.json",
+  "compilerOptions": {
+    "rootDir": "./src",
+    "types": [],
+    "paths": {
+      "@katha/ui/*": ["./src/*"]
+    }
+  },
+  "include": ["src"]
+}

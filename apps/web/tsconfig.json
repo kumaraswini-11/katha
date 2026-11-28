@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "@katha/tsconfig/react.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "types": ["vite/client", "node"],
+    "paths": {
+      "@/*": ["./src/*"]
+    },
+    // Divergence from the repo preset, required by the official TanStack
+    // Start guidance: verbatimModuleSyntax can leak server modules into
+    // client bundles in Start applications. Everything else stays aligned.
+    "verbatimModuleSyntax": false
+  },
+  "include": ["src", "vite.config.ts"]
+}

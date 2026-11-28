@@ -3,4 +3,4 @@ export {
   createLogger,
   createLoggerOptions,
   DEFAULT_REDACT_PATHS,
-} from './logger.js';
+} from "./logger.js";

@@ -1,21 +1,31 @@
 export {
+  type ForgotPasswordInput,
+  forgotPasswordSchema,
+  type ResetPasswordInput,
+  resetPasswordSchema,
+  type SignInInput,
+  type SignUpInput,
+  signInSchema,
+  signUpSchema,
+} from "./auth.js";
+export {
   CLAIMS_HEADER,
   type ClaimAudience,
   ClaimAudienceSchema,
   type ClaimsPayload,
   ClaimsPayloadSchema,
   REQUEST_ID_HEADER,
-} from './claims.js';
+} from "./claims.js";
 export {
   type ApiError,
   ApiErrorSchema,
   createApiError,
   type ErrorCode,
   ErrorCodeSchema,
-} from './errors.js';
+} from "./errors.js";
 export {
   type HealthResponse,
   HealthResponseSchema,
   type HealthStatus,
   HealthStatusSchema,
-} from './health.js';
+} from "./health.js";

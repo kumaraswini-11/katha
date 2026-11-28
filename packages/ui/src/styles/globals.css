@@ -1,0 +1,229 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+@source "../**/*.{ts,tsx}";
+@source not "../**/*.test.ts";
+@source not "../**/*.test.tsx";
+
+@theme inline {
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-presence-online: var(--presence-online);
+  --color-presence-away: var(--presence-away);
+  --color-presence-dnd: var(--presence-dnd);
+
+  /* Font wiring — brand faces first (loaded by the consuming app, which owns
+     font assets), system chain as fallback so the tokens are correct even
+     before the webfonts arrive or in non-app consumers. */
+  --font-sans:
+    "Inter Variable", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+    "Segoe UI Symbol", "Noto Color Emoji";
+  --font-mono:
+    "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+  --font-heading: var(--font-sans);
+
+  /* Radius scale */
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* Type-scale extension — CUSTOM sizes, not Tailwind built-ins.
+     Naming: literal px (text-N = Npx) so every usage is
+     self-documenting and self-ordering.
+     Rule: never redefine built-in steps (text-xs..text-4xl stay
+     untouched); add named tokens instead.
+     Never use arbitrary text-[Npx] in feature code. */
+  --text-10: 0.625rem; /* 10px — unread badges, ⌘K keycaps */
+  --text-10--line-height: 0.875rem;
+  --text-11: 0.6875rem; /* 11px — timestamps, section headers, typing bar */
+  --text-11--line-height: 1rem;
+  --text-13: 0.8125rem; /* 13px — code blocks, code-mode composer */
+  --text-13--line-height: 1.125rem;
+}
+
+:root {
+  /* Values in :root/.dark are WCAG-audited: every text/background pair used
+     by the registry components passes AA (4.5:1) in both modes.
+     Known accepted trade-off: in dark mode, muted-foreground on a muted
+     *surface* is ~3.5:1 — reaching 4.5 there is mathematically incompatible
+     with keeping muted text visibly dimmer than foreground. muted-foreground
+     is only used on background/card/popover surfaces in practice, where it
+     passes (5.9:1 / 4.5:1). */
+  color-scheme: light;
+  --radius: 0.5rem;
+  --border: oklch(0.82 0.02 240.77);
+  --input: oklch(0.6 0.02 240);
+  --ring: oklch(0.55 0.1 235.72);
+  --background: oklch(0.985 0.008 235);
+  --foreground: oklch(0.15 0.02 269.18);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.15 0.02 269.18);
+  --popover: oklch(0.98 0.01 238.45);
+  --popover-foreground: oklch(0.15 0.02 269.18);
+  --muted: oklch(0.93 0.02 225.69);
+  --muted-foreground: oklch(0.28 0.03 231.55);
+  --accent: oklch(0.92 0.02 235.72);
+  --accent-foreground: oklch(0.25 0.05 229.2);
+  --primary: oklch(0.32 0.16 245);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.91 0.03 229.2);
+  --secondary-foreground: oklch(0.15 0.02 269.18);
+  --sidebar: oklch(0.93 0.01 238.46);
+  --sidebar-foreground: oklch(0.15 0.02 269.18);
+  --sidebar-primary: oklch(0.29 0.11 228.92);
+  --sidebar-primary-foreground: oklch(0.99 0.01 203.97);
+  --sidebar-accent: oklch(0.88 0.02 235.72);
+  --sidebar-accent-foreground: oklch(0.15 0.02 269.18);
+  --sidebar-border: oklch(0.82 0.02 240.77);
+  --sidebar-ring: oklch(0.57 0.11 228.92);
+  --chart-1: oklch(0.57 0.11 228.92);
+  --chart-2: oklch(0.45 0.1 270.08);
+  --chart-3: oklch(0.65 0.15 159.03);
+  --chart-4: oklch(0.75 0.1 100.01);
+  --chart-5: oklch(0.55 0.15 299.88);
+  --destructive: oklch(0.53 0.22 25);
+  --success: oklch(0.7 0.17 162.48);
+  --warning: oklch(0.77 0.19 70.08);
+  --presence-online: oklch(0.7 0.17 162.48);
+  --presence-away: oklch(0.77 0.19 70.08);
+  --presence-dnd: oklch(0.65 0.25 16.44);
+}
+
+.dark {
+  color-scheme: dark;
+  --border: oklch(0.9 0.01 238.47 / 15%);
+  --input: oklch(0.9 0.01 238.47 / 20%);
+  --ring: oklch(0.66 0.13 227.7);
+  --background: oklch(0.18 0.02 271.27);
+  --foreground: oklch(0.9 0.01 238.47);
+  --card: oklch(0.22 0.02 271.67);
+  --card-foreground: oklch(0.9 0.01 238.47);
+  --popover: oklch(0.22 0.02 271.67);
+  --popover-foreground: oklch(0.9 0.01 238.47);
+  --muted: oklch(0.26 0.03 270.91);
+  --muted-foreground: oklch(0.72 0.03 269.46);
+  --accent: oklch(0.26 0.03 270.91);
+  --accent-foreground: oklch(0.9 0.01 238.47);
+  --primary: oklch(0.71 0.15 239.15);
+  --primary-foreground: oklch(0.18 0.02 271.27);
+  --secondary: oklch(0.26 0.03 270.91);
+  --secondary-foreground: oklch(0.9 0.01 238.47);
+  --sidebar: oklch(0.22 0.02 271.67);
+  --sidebar-foreground: oklch(0.9 0.01 238.47);
+  --sidebar-primary: oklch(0.66 0.13 227.7);
+  --sidebar-primary-foreground: oklch(0.18 0.02 271.27);
+  --sidebar-accent: oklch(0.26 0.03 270.91);
+  --sidebar-accent-foreground: oklch(0.9 0.01 238.47);
+  --sidebar-border: oklch(0.9 0.01 238.47 / 15%);
+  --sidebar-ring: oklch(0.66 0.13 227.7);
+  --chart-1: oklch(0.66 0.13 227.7);
+  --chart-2: oklch(0.6 0.1 269.83);
+  --chart-3: oklch(0.7 0.15 159.83);
+  --chart-4: oklch(0.8 0.1 100.65);
+  --chart-5: oklch(0.6 0.15 300.14);
+  --destructive: oklch(0.72 0.19 22);
+  --success: oklch(0.79 0.21 151.71);
+  --warning: oklch(0.83 0.19 84.43);
+  --presence-online: oklch(0.79 0.21 151.71);
+  --presence-away: oklch(0.83 0.19 84.43);
+  --presence-dnd: oklch(0.71 0.19 13.43);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    /* Swap-shift control: normalize fallback x-heights to the brand faces'
+       measured ratios (Inter 1118/2048 = 0.546, JetBrains Mono 550/1000 = 0.55
+       — measured from the shipped woff2 files, not estimated) so the swap
+       barely moves. Unsupported browsers degrade to the ordinary swap.
+       Finer metric overrides (ascent/descent/line-gap) are deferred to real
+       measurements — plan.md checklist item 5. */
+    font-size-adjust: ex-height 0.546;
+  }
+
+  code,
+  kbd,
+  pre,
+  samp {
+    font-size-adjust: ex-height 0.55;
+  }
+
+  [data-katha-root] {
+    isolation: isolate;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* Theme reveal — circular sweep driven by the View Transitions API.
+   These rules apply only while a view transition started by toggleTheme()
+   is running; the --theme-reveal-* custom properties are set per activation
+   in lib/theme.ts. The old snapshot stays static underneath while the new
+   theme's circle grows on top of it — compositor-only animation, one repaint.
+   Reduced-motion users never reach this path (guarded in JS). */
+::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  animation: theme-reveal 550ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  mix-blend-mode: normal;
+  z-index: 2;
+}
+
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--theme-reveal-x) var(--theme-reveal-y));
+  }
+
+  to {
+    clip-path: circle(var(--theme-reveal-radius) at var(--theme-reveal-x) var(--theme-reveal-y));
+  }
+}
