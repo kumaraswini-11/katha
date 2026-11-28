@@ -5,8 +5,8 @@ Source-owned, accessible UI primitives for Katha web applications. Components ar
 ## Exports
 
 ```ts
-import { Button } from '@katha/ui/components/shadcn-ui/button';
-import { cn } from '@katha/ui/lib/utils';
+import { Button } from "@katha/ui/components/shadcn-ui/button";
+import { cn } from "@katha/ui/lib/utils";
 ```
 
 ```css

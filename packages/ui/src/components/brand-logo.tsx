@@ -1,20 +1,20 @@
-import { mergeProps } from '@base-ui/react/merge-props';
-import { useRender } from '@base-ui/react/use-render';
-import { SITE } from '@katha/ui/lib/site';
-import { cn } from '@katha/ui/lib/utils';
+import { mergeProps } from "@base-ui/react/merge-props";
+import { useRender } from "@base-ui/react/use-render";
+import { SITE } from "@katha/ui/lib/site";
+import { cn } from "@katha/ui/lib/utils";
 
 // Framework-agnostic by design: the consuming app supplies its router
 // link through the Base UI render prop, e.g.
 // <BrandLogo render={<Link to="/" />} />. Defaults to a plain anchor.
-export function BrandLogo({ className, render, ...props }: useRender.ComponentProps<'a'>) {
+export function BrandLogo({ className, render, ...props }: useRender.ComponentProps<"a">) {
   return useRender({
-    defaultTagName: 'a',
+    defaultTagName: "a",
     render,
-    props: mergeProps<'a'>(
+    props: mergeProps<"a">(
       {
-        href: '/',
+        href: "/",
         className: cn(
-          'flex items-center gap-2.5 rounded-md font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+          "flex items-center gap-2.5 rounded-md font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
           className,
         ),
         children: (
@@ -32,7 +32,7 @@ export function BrandLogo({ className, render, ...props }: useRender.ComponentPr
       props,
     ),
     state: {
-      slot: 'brand-logo',
+      slot: "brand-logo",
     },
   });
 }

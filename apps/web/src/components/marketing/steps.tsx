@@ -9,11 +9,11 @@ export function Steps({ steps }: { steps: { title: string; description: string }
       <span aria-hidden className="absolute inset-x-4 top-3.5 hidden h-px bg-border sm:block" />
       {steps.map((step, i) => (
         <li key={step.title} className="relative">
-          <span className="relative z-10 flex size-7 items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground text-xs ring-4 ring-background">
+          <span className="relative z-10 flex size-7 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground ring-4 ring-background">
             {i + 1}
           </span>
-          <h3 className="mt-4 mb-1.5 font-semibold text-base">{step.title}</h3>
-          <p className="text-muted-foreground text-sm leading-relaxed">{step.description}</p>
+          <h3 className="mt-4 mb-1.5 text-base font-semibold">{step.title}</h3>
+          <p className="text-sm leading-relaxed text-muted-foreground">{step.description}</p>
         </li>
       ))}
     </ol>

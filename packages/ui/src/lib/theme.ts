@@ -22,7 +22,7 @@
 //
 // Full rationale: docs/spec/001-design-system-foundation/plan.md.
 
-export type Theme = 'light' | 'dark';
+export type Theme = "light" | "dark";
 
 export interface ThemeRevealOrigin {
   /** Viewport coordinates the circular reveal emanates from. */
@@ -30,18 +30,18 @@ export interface ThemeRevealOrigin {
   y: number;
 }
 
-export const THEME_STORAGE_KEY = 'katha-theme';
+export const THEME_STORAGE_KEY = "katha-theme";
 
 export function getSystemTheme(): Theme {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return 'light';
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return "light";
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
 export function getStoredTheme(): Theme | null {
   try {
-    if (typeof window === 'undefined') return null;
+    if (typeof window === "undefined") return null;
     const value = window.localStorage.getItem(THEME_STORAGE_KEY);
-    return value === 'light' || value === 'dark' ? value : null;
+    return value === "light" || value === "dark" ? value : null;
   } catch {
     // Storage blocked (private mode, enterprise policy) — fall back silently.
     return null;
@@ -54,33 +54,33 @@ export function resolveInitialTheme(): Theme {
 }
 
 export function getActiveTheme(): Theme {
-  if (typeof document === 'undefined') return 'light';
-  return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+  if (typeof document === "undefined") return "light";
+  return document.documentElement.classList.contains("dark") ? "dark" : "light";
 }
 
 export function applyTheme(theme: Theme): void {
-  if (typeof document === 'undefined') return;
-  document.documentElement.classList.toggle('dark', theme === 'dark');
+  if (typeof document === "undefined") return;
+  document.documentElement.classList.toggle("dark", theme === "dark");
 }
 
 export function setTheme(theme: Theme): void {
   applyTheme(theme);
   try {
-    if (typeof window !== 'undefined') window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    if (typeof window !== "undefined") window.localStorage.setItem(THEME_STORAGE_KEY, theme);
   } catch {
     // Storage blocked — the theme still applies for the session.
   }
 }
 
 function prefersReducedMotion(): boolean {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 function canReveal(): boolean {
   return (
-    typeof document !== 'undefined' &&
-    typeof document.startViewTransition === 'function' &&
+    typeof document !== "undefined" &&
+    typeof document.startViewTransition === "function" &&
     !prefersReducedMotion()
   );
 }
@@ -103,15 +103,15 @@ function coveringRadius({ x, y }: ThemeRevealOrigin): number {
  * Otherwise the theme switches instantly — correct-by-default degradation.
  */
 export function toggleTheme(origin?: ThemeRevealOrigin): Theme {
-  const next = getActiveTheme() === 'dark' ? 'light' : 'dark';
+  const next = getActiveTheme() === "dark" ? "light" : "dark";
   if (!origin || !canReveal()) {
     setTheme(next);
     return next;
   }
   const root = document.documentElement;
-  root.style.setProperty('--theme-reveal-x', `${origin.x}px`);
-  root.style.setProperty('--theme-reveal-y', `${origin.y}px`);
-  root.style.setProperty('--theme-reveal-radius', `${coveringRadius(origin)}px`);
+  root.style.setProperty("--theme-reveal-x", `${origin.x}px`);
+  root.style.setProperty("--theme-reveal-y", `${origin.y}px`);
+  root.style.setProperty("--theme-reveal-radius", `${coveringRadius(origin)}px`);
   document.startViewTransition(() => {
     setTheme(next);
   });

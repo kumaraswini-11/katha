@@ -1,12 +1,12 @@
-import { BrandLogo } from '@katha/ui/components/brand-logo';
-import { ThemeToggle } from '@katha/ui/components/theme-toggle';
-import { createFileRoute, Outlet } from '@tanstack/react-router';
+import { BrandLogo } from "@katha/ui/components/brand-logo";
+import { ThemeToggle } from "@katha/ui/components/theme-toggle";
+import { createFileRoute, Outlet } from "@tanstack/react-router";
 
 // Auth layout shell — structure only. Sign-in/sign-up routes land here with
 // the auth-service increment (step 0.2+); until then this layout has no
 // children and matches nothing.
 
-export const Route = createFileRoute('/(auth)/_auth')({
+export const Route = createFileRoute("/(auth)/_auth")({
   component: AuthLayout,
 });
 

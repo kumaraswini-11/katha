@@ -1,7 +1,7 @@
-import { EmptyState } from '@katha/ui/components/empty-state';
-import { Button } from '@katha/ui/components/shadcn-ui/button';
-import { Link } from '@tanstack/react-router';
-import { FileQuestion, TriangleAlert } from 'lucide-react';
+import { EmptyState } from "@katha/ui/components/empty-state";
+import { Button } from "@katha/ui/components/shadcn-ui/button";
+import { Link } from "@tanstack/react-router";
+import { FileQuestion, TriangleAlert } from "lucide-react";
 
 // Router chrome — the app-wide boundary pages. Composed from @katha/ui
 // primitives: the shell is the design system's first real consumer, so even
@@ -14,7 +14,11 @@ export function AppNotFound() {
         icon={FileQuestion}
         title="This page doesn't exist"
         description="The link may be broken, or the page may have moved. Head home and keep going."
-        action={<Button nativeButton={false} render={<Link to="/" />}>Back to home</Button>}
+        action={
+          <Button nativeButton={false} render={<Link to="/" />}>
+            Back to home
+          </Button>
+        }
         className="flex-1"
       />
     </main>

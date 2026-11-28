@@ -5,10 +5,10 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-} from '@katha/ui/components/shadcn-ui/empty';
-import { cn } from '@katha/ui/lib/utils';
-import type { LucideIcon } from 'lucide-react';
-import type { ReactNode } from 'react';
+} from "@katha/ui/components/shadcn-ui/empty";
+import { cn } from "@katha/ui/lib/utils";
+import type { LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
 
 // Convenience wrapper for the common empty-state shape — icon +
 // title + description (+ optional action). Compose the Empty
@@ -28,7 +28,7 @@ export function EmptyState({
   className?: string;
 }) {
   return (
-    <Empty className={cn('h-full justify-center', className)}>
+    <Empty className={cn("h-full justify-center", className)}>
       <EmptyHeader>
         <EmptyMedia variant="icon">
           <Icon />

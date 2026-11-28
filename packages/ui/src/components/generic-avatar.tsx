@@ -1,5 +1,5 @@
-import { Avatar, AvatarFallback, AvatarImage } from '@katha/ui/components/shadcn-ui/avatar';
-import { cn, getInitials } from '@katha/ui/lib/utils';
+import { Avatar, AvatarFallback, AvatarImage } from "@katha/ui/components/shadcn-ui/avatar";
+import { cn, getInitials } from "@katha/ui/lib/utils";
 
 type GenericAvatarProps = {
   /** Full name or handle used to derive initials (e.g. "maya.ui" → "MU") */
@@ -22,10 +22,10 @@ export function GenericAvatar({
   return (
     <Avatar
       aria-hidden={decorative || undefined}
-      className={cn('size-7 shrink-0 border', className)}
+      className={cn("size-7 shrink-0 border", className)}
     >
       {src ? <AvatarImage src={src} alt={name} /> : null}
-      <AvatarFallback className={cn('bg-muted text-10 font-semibold', fallbackClassName)}>
+      <AvatarFallback className={cn("bg-muted text-10 font-semibold", fallbackClassName)}>
         {getInitials(name)}
       </AvatarFallback>
     </Avatar>

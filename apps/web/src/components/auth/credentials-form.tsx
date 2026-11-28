@@ -1,17 +1,18 @@
-import { zodResolver } from '@hookform/resolvers/zod';
-import { type SignInInput, type SignUpInput, signInSchema, signUpSchema } from '@katha/contracts';
-import { Button } from '@katha/ui/components/shadcn-ui/button';
+import { zodResolver } from "@hookform/resolvers/zod";
+import { type SignInInput, type SignUpInput, signInSchema, signUpSchema } from "@katha/contracts";
+import { Button } from "@katha/ui/components/shadcn-ui/button";
 import {
   Field,
   FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
-} from '@katha/ui/components/shadcn-ui/field';
-import { Input } from '@katha/ui/components/shadcn-ui/input';
-import { Link } from '@tanstack/react-router';
-import { useState } from 'react';
-import { useForm, type UseFormRegisterReturn } from 'react-hook-form';
+} from "@katha/ui/components/shadcn-ui/field";
+import { Input } from "@katha/ui/components/shadcn-ui/input";
+import { Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { type UseFormRegisterReturn, useForm } from "react-hook-form";
+
 import {
   AuthCard,
   AuthDivider,
@@ -20,7 +21,7 @@ import {
   BACKEND_PENDING_MESSAGE,
   GoogleButton,
   PasswordInput,
-} from './shared';
+} from "./shared";
 
 // Presentational credentials forms — the real interface ahead of launch.
 // Validation is real (shared zod contracts + react-hook-form); submission is
@@ -32,7 +33,7 @@ import {
 // which keeps the shared fields fully type-safe without assertions.
 
 function EmailField({
-  label = 'Email',
+  label = "Email",
   registration,
   error,
 }: {
@@ -91,13 +92,13 @@ function SignInForm() {
       <AuthDivider />
       <form method="post" onSubmit={handleSubmit(onValid)} noValidate>
         <FieldGroup>
-          <EmailField registration={register('email')} error={errors.email} />
+          <EmailField registration={register("email")} error={errors.email} />
           <Field data-invalid={!!errors.password}>
             <span className="flex items-center justify-between">
               <FieldLabel htmlFor="password">Password</FieldLabel>
               <Link
                 to="/forgot-password"
-                className="rounded-sm text-muted-foreground text-xs underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="rounded-sm text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
                 Forgot password?
               </Link>
@@ -106,7 +107,7 @@ function SignInForm() {
               id="password"
               autoComplete="current-password"
               invalid={!!errors.password}
-              {...register('password')}
+              {...register("password")}
             />
             <FieldError errors={errors.password ? [errors.password] : []} />
           </Field>
@@ -147,18 +148,18 @@ function SignUpForm() {
               autoComplete="name"
               placeholder="Ada Lovelace"
               aria-invalid={!!errors.name}
-              {...register('name')}
+              {...register("name")}
             />
             <FieldError errors={errors.name ? [errors.name] : []} />
           </Field>
-          <EmailField label="Work email" registration={register('email')} error={errors.email} />
+          <EmailField label="Work email" registration={register("email")} error={errors.email} />
           <Field data-invalid={!!errors.password}>
             <FieldLabel htmlFor="password">Password</FieldLabel>
             <PasswordInput
               id="password"
               autoComplete="new-password"
               invalid={!!errors.password}
-              {...register('password')}
+              {...register("password")}
             />
             {errors.password ? null : <FieldDescription>At least 8 characters.</FieldDescription>}
             <FieldError errors={errors.password ? [errors.password] : []} />
@@ -171,6 +172,6 @@ function SignUpForm() {
   );
 }
 
-export function CredentialsForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
-  return mode === 'sign-up' ? <SignUpForm /> : <SignInForm />;
+export function CredentialsForm({ mode }: { mode: "sign-in" | "sign-up" }) {
+  return mode === "sign-up" ? <SignUpForm /> : <SignInForm />;
 }

@@ -1,12 +1,12 @@
-import { createFileRoute, Outlet } from '@tanstack/react-router';
+import { createFileRoute, Outlet } from "@tanstack/react-router";
 
-import { SiteFooter } from '@/components/marketing/site-footer';
-import { SiteHeader } from '@/components/marketing/site-header';
+import { SiteFooter } from "@/components/marketing/site-footer";
+import { SiteHeader } from "@/components/marketing/site-header";
 
 // Pathless layout route (official TanStack convention): wraps every marketing
 // page with the site chrome without contributing a path segment.
 
-export const Route = createFileRoute('/(marketing)/_marketing')({
+export const Route = createFileRoute("/(marketing)/_marketing")({
   component: MarketingLayout,
 });
 

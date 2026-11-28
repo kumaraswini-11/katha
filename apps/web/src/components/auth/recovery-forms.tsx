@@ -1,28 +1,29 @@
-import { zodResolver } from '@hookform/resolvers/zod';
+import { zodResolver } from "@hookform/resolvers/zod";
 import {
   type ForgotPasswordInput,
   forgotPasswordSchema,
   type ResetPasswordInput,
   resetPasswordSchema,
-} from '@katha/contracts';
-import { Button } from '@katha/ui/components/shadcn-ui/button';
+} from "@katha/contracts";
+import { Button } from "@katha/ui/components/shadcn-ui/button";
 import {
   Field,
   FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
-} from '@katha/ui/components/shadcn-ui/field';
-import { Input } from '@katha/ui/components/shadcn-ui/input';
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+} from "@katha/ui/components/shadcn-ui/field";
+import { Input } from "@katha/ui/components/shadcn-ui/input";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+
 import {
   AuthCard,
   AuthLink,
   AuthStatusMessage,
   BACKEND_PENDING_MESSAGE,
   PasswordInput,
-} from './shared';
+} from "./shared";
 
 // Recovery flow forms — same honest-presentational contract as credentials:
 // real validation via shared zod contracts, truthful feedback on submit.
@@ -62,7 +63,7 @@ export function ForgotPasswordForm() {
               autoComplete="email"
               placeholder="you@company.com"
               aria-invalid={!!errors.email}
-              {...register('email')}
+              {...register("email")}
             />
             <FieldError errors={errors.email ? [errors.email] : []} />
           </Field>
@@ -98,7 +99,7 @@ export function ResetPasswordForm() {
               id="password"
               autoComplete="new-password"
               invalid={!!errors.password}
-              {...register('password')}
+              {...register("password")}
             />
             {errors.password ? null : <FieldDescription>At least 8 characters.</FieldDescription>}
             <FieldError errors={errors.password ? [errors.password] : []} />
@@ -109,7 +110,7 @@ export function ResetPasswordForm() {
               id="confirmPassword"
               autoComplete="new-password"
               invalid={!!errors.confirmPassword}
-              {...register('confirmPassword')}
+              {...register("confirmPassword")}
             />
             <FieldError errors={errors.confirmPassword ? [errors.confirmPassword] : []} />
           </Field>

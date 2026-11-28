@@ -1,4 +1,4 @@
-import type { LucideIcon } from 'lucide-react';
+import type { LucideIcon } from "lucide-react";
 
 export function FeatureCard({
   icon: Icon,
@@ -14,8 +14,8 @@ export function FeatureCard({
       <span className="mb-4 flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
         <Icon className="size-5" aria-hidden />
       </span>
-      <h3 className="mb-1.5 font-semibold text-base">{title}</h3>
-      <p className="text-muted-foreground text-sm leading-relaxed">{description}</p>
+      <h3 className="mb-1.5 text-base font-semibold">{title}</h3>
+      <p className="text-sm leading-relaxed text-muted-foreground">{description}</p>
     </article>
   );
 }

@@ -1,6 +1,6 @@
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@katha/ui/components/shadcn-ui/tabs';
-import { Check } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@katha/ui/components/shadcn-ui/tabs";
+import { Check } from "lucide-react";
+import type { ReactNode } from "react";
 
 export type Role = {
   id: string;
@@ -29,8 +29,8 @@ export function RoleTabs({ roles }: { roles: Role[] }) {
               <span className="mb-4 flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary [&_svg]:size-5">
                 {role.icon}
               </span>
-              <h3 className="mb-2 font-semibold text-lg">{role.title}</h3>
-              <p className="text-muted-foreground text-sm leading-relaxed">{role.description}</p>
+              <h3 className="mb-2 text-lg font-semibold">{role.title}</h3>
+              <p className="text-sm leading-relaxed text-muted-foreground">{role.description}</p>
             </div>
             <ul className="flex flex-col gap-2.5">
               {role.points.map((point) => (
