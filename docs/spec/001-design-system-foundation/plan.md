@@ -98,3 +98,16 @@ preference can come later instead).
 | Native `resolve.tsconfigPaths` over the plugin                   | one less dependency; current Vite supports it per the official guide                                                                                                                           |
 | Dev-only dependency status for pre-1.0 DevTools                  | the official docs warn of breaking changes; nothing production-facing may depend on them                                                                                                       |
 | Direct-use-direct-dependency discipline                          | `lucide-react` imported by app code is declared in the app's own package.json — pnpm strict isolation makes anything else a runtime 500                                                        |
+
+## Auth feature module + feature slices — key decisions
+
+| Decision                                                           | Rationale                                                                                                                                                              |
+| :----------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Feature-slice organization (`features/auth`, `features/marketing`) | TanStack ecosystem consensus (saas-js, Start UI, TanStack's own route-modules example): domain code in vertical slices, `components/` for generic UI only, routes thin |
+| Feature folder, not workspace package                              | one consuming app today; a package boundary is premature until a second consumer exists — promotion is a move, not a rewrite                                           |
+| One form per file                                                  | screens change independently (sign-up gains workspace fields, sign-in gains passkeys); co-located screens make diffs collide                                           |
+| Controller-based `AuthFormField` bridge                            | official RHF pattern for controlled libraries; the only shape that carries correct `aria-describedby` state                                                            |
+| `"email" as FieldPath<T>` cast in `EmailField`                     | genuine TypeScript limitation — TS cannot reduce RHF's recursive `Path<T>` for an unresolved generic; documented in-file as the community workaround, not a type dodge |
+| Injectable `AuthActions` seam, honest stub implementation          | AGENTS.md DIP rule — forms depend on an abstraction; auth-service integration becomes implementing one object; seam covers exactly what current UI renders, no wider   |
+| Speculative `lib/routes.ts` deleted                                | zero consumers — type-safe `Link to=` already does its job; constants return with the redirect flow that needs them                                                    |
+| `suppressHydrationWarning` on `<html>`                             | the theme init script legitimately mutates the class pre-hydration; the one documented use of the escape hatch                                                         |

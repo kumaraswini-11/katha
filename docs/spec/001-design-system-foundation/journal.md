@@ -67,4 +67,15 @@
 - **Verification trap discovered:** ports 3000–3002 were squatted by zombie dev servers — one serving a _different project_ (the reference prototype) with near-identical marketing content. Initial "passing" verification was against the wrong server. Always verify which port the server under test actually bound before trusting curl output.
 - Verified on the correct server: 13/13 marketing checks, auth routes 200 with honest content, full workspace lint/types/boundaries/build/tests green.
 
-13. **Verify the server, not just the response.** A correct-looking answer from the wrong process is worse than an error — it silently validates nothing. Check the bound port in the server log before writing assertions against it.
+ 1. **Verify the server, not just the response.** A correct-looking answer from the wrong process is worse than an error — it silently validates nothing. Check the bound port in the server log before writing assertions against it.
+
+## Auth feature module + feature-slice restructure (owner-directed, same unit)
+
+- External reference implementation evaluated as decomposition guidance only — file-per-form discipline, purpose-named files, `lib/` for non-UI, thin routes. Adopted what fit; rejected the workspace-package granularity (premature for one app), Next.js mechanics, and dead-end links.
+- Correctness fixes folded in: `aria-describedby` hint/error swapping (screen readers previously heard nothing on invalid fields), `FieldSeparator` replacing a hand-rolled divider (primitive-first rule self-violation caught), `mode: "onTouched"` + explicit defaultValues, email mobile-keyboard attributes, `autoComplete="username"` per spec, Alert live-regions + Spinner pending states.
+- Type-cast lesson: the reference's `"email" as FieldPath<T>` was initially criticized as a type hack — removal was tested and fails to compile. TS genuinely cannot reduce RHF's recursive `Path<T>` for unresolved generics. Cast restored with a documenting comment; the criticism was wrong and is corrected here.
+- Audit caught speculative code: `lib/routes.ts` (`AUTH_ROUTES`, `POST_AUTH_REDIRECT`) had zero consumers — deleted per the ecosystem rule that shared code is promoted when its second consumer appears, never before. The actions seam survived the same audit because all five forms flow through it today.
+- Feature-slice coherence completed: marketing moved `components/marketing/` → `features/marketing/`; `components/` now holds only app-shell generic UI (`boundaries.tsx`).
+- Hydration fix: owner-reported console error — theme bootstrap mutates `<html>` class before hydration, which SSR cannot know; `suppressHydrationWarning` added (the documented escape-hatch use). Secondary mismatch traced to the IDE preview proxy injecting `cascade-browser-integration.js` into `<head>` — environmental noise, not application code.
+
+ 1. **Dead-code audits beat intuition.** The seam looked premature and was load-bearing; the routes constants looked structural and were dead. Count consumers, don't vibe.
