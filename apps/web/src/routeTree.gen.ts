@@ -9,21 +9,21 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
 import { Route as authAuthRouteImport } from './routes/(auth)/_auth'
+import { Route as marketingMarketingRouteImport } from './routes/(marketing)/_marketing'
 import { Route as authAuthForgotPasswordRouteImport } from './routes/(auth)/_auth.forgot-password'
 import { Route as authAuthResetPasswordRouteImport } from './routes/(auth)/_auth.reset-password'
 import { Route as authAuthSignInRouteImport } from './routes/(auth)/_auth.sign-in'
 import { Route as authAuthSignUpRouteImport } from './routes/(auth)/_auth.sign-up'
 import { Route as authAuthVerifyEmailRouteImport } from './routes/(auth)/_auth.verify-email'
+import { Route as marketingMarketingIndexRouteImport } from './routes/(marketing)/_marketing.index'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const authAuthRoute = authAuthRouteImport.update({
   id: '/(auth)/_auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const marketingMarketingRoute = marketingMarketingRouteImport.update({
+  id: '/(marketing)/_marketing',
   getParentRoute: () => rootRouteImport,
 } as any)
 const authAuthForgotPasswordRoute = authAuthForgotPasswordRouteImport.update({
@@ -51,9 +51,14 @@ const authAuthVerifyEmailRoute = authAuthVerifyEmailRouteImport.update({
   path: '/verify-email',
   getParentRoute: () => authAuthRoute,
 } as any)
+const marketingMarketingIndexRoute = marketingMarketingIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => marketingMarketingRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
+  '/': typeof marketingMarketingIndexRoute
   '/forgot-password': typeof authAuthForgotPasswordRoute
   '/reset-password': typeof authAuthResetPasswordRoute
   '/sign-in': typeof authAuthSignInRoute
@@ -61,7 +66,7 @@ export interface FileRoutesByFullPath {
   '/verify-email': typeof authAuthVerifyEmailRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
+  '/': typeof marketingMarketingIndexRoute
   '/forgot-password': typeof authAuthForgotPasswordRoute
   '/reset-password': typeof authAuthResetPasswordRoute
   '/sign-in': typeof authAuthSignInRoute
@@ -70,13 +75,14 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
   '/(auth)/_auth': typeof authAuthRouteWithChildren
+  '/(marketing)/_marketing': typeof marketingMarketingRouteWithChildren
   '/(auth)/_auth/forgot-password': typeof authAuthForgotPasswordRoute
   '/(auth)/_auth/reset-password': typeof authAuthResetPasswordRoute
   '/(auth)/_auth/sign-in': typeof authAuthSignInRoute
   '/(auth)/_auth/sign-up': typeof authAuthSignUpRoute
   '/(auth)/_auth/verify-email': typeof authAuthVerifyEmailRoute
+  '/(marketing)/_marketing/': typeof marketingMarketingIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -97,34 +103,35 @@ export interface FileRouteTypes {
     | '/verify-email'
   id:
     | '__root__'
-    | '/'
     | '/(auth)/_auth'
+    | '/(marketing)/_marketing'
     | '/(auth)/_auth/forgot-password'
     | '/(auth)/_auth/reset-password'
     | '/(auth)/_auth/sign-in'
     | '/(auth)/_auth/sign-up'
     | '/(auth)/_auth/verify-email'
+    | '/(marketing)/_marketing/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
   authAuthRoute: typeof authAuthRouteWithChildren
+  marketingMarketingRoute: typeof marketingMarketingRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/(auth)/_auth': {
       id: '/(auth)/_auth'
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof authAuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/(marketing)/_marketing': {
+      id: '/(marketing)/_marketing'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof marketingMarketingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/(auth)/_auth/forgot-password': {
@@ -162,6 +169,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof authAuthVerifyEmailRouteImport
       parentRoute: typeof authAuthRoute
     }
+    '/(marketing)/_marketing/': {
+      id: '/(marketing)/_marketing/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof marketingMarketingIndexRouteImport
+      parentRoute: typeof marketingMarketingRoute
+    }
   }
 }
 
@@ -185,9 +199,20 @@ const authAuthRouteWithChildren = authAuthRoute._addFileChildren(
   authAuthRouteChildren,
 )
 
+interface marketingMarketingRouteChildren {
+  marketingMarketingIndexRoute: typeof marketingMarketingIndexRoute
+}
+
+const marketingMarketingRouteChildren: marketingMarketingRouteChildren = {
+  marketingMarketingIndexRoute: marketingMarketingIndexRoute,
+}
+
+const marketingMarketingRouteWithChildren =
+  marketingMarketingRoute._addFileChildren(marketingMarketingRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
   authAuthRoute: authAuthRouteWithChildren,
+  marketingMarketingRoute: marketingMarketingRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

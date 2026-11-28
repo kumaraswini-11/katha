@@ -24,6 +24,7 @@ The blueprint's roadmap orders 0.2 auth-service → 0.3 api-gateway → 0.4 web 
 7. Theme switching owned by the package: a stateless, SSR-safe core (`lib/theme.ts`) driving the `.dark` class — explicit choice persisted, system preference as first-visit default, a blocking init script against flash-of-wrong-theme, a hydration-safe `ThemeToggle` molecule, and circular-reveal switching via the View Transitions API where supported.
 8. A minimal, correct TanStack Start shell at `apps/web` — hand-built per the official from-scratch documentation, not a CLI starter — consuming `@katha/ui` as a JIT workspace package with the theme init script inlined (no FOUC), `TooltipProvider` + `Toaster` mounted, one honest home route, router-wide not-found/error boundaries composed from `@katha/ui`, dev-only TanStack DevTools, and Turborepo boundary registration.
 9. Brand fonts wired end-to-end: self-hosted Inter (UI text) + JetBrains Mono (code) per the decision record in `plan.md` — the app owns font assets, the package owns the token wiring.
+10. Route-group architecture per official TanStack conventions: `_marketing`/`_auth`/`_protected` pathless layout routes (shared chrome + future guard logic), not merely organizational `()` groups. Marketing landing page as the shell's first real surface — composed in the app from design-system primitives, accessible (skip-link, semantic sections, keyboard-safe disclosure), responsive, honest (no fake backend-dependent controls).
 
 ## Non-goals
 
@@ -59,4 +60,6 @@ The blueprint's roadmap orders 0.2 auth-service → 0.3 api-gateway → 0.4 web 
 - [x] DevTools mounts in dev only — production client bundle contains no devtools code (grep-verified).
 - [x] `/favicon.svg` serves 200 and is referenced in the document head.
 - [x] Concise README for every package and app per repo rule 5.
+- [x] Marketing landing renders all sections with working anchor navigation, mobile nav, and honest CTAs; correct semantics verified (skip link, landmarks, labelled nav).
+- [x] `_auth` layout exists with presentational sign-in/sign-up screens (honestly labeled, zero auth logic); `_protected` deliberately absent — a childless pathless layout collapses to a leaf route at `/` (framework-enforced), so protected structure arrives with its first real route.
 - [x] Inter + JetBrains Mono self-hosted via Fontsource variable packages: served font files render in the shell, `--font-sans`/`--font-mono` tokens resolve to them, fallbacks carry `font-size-adjust`, OFL licenses ship with the assets.

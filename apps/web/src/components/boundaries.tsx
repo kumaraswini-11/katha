@@ -14,7 +14,7 @@ export function AppNotFound() {
         icon={FileQuestion}
         title="This page doesn't exist"
         description="The link may be broken, or the page may have moved. Head home and keep going."
-        action={<Button render={<Link to="/" />}>Back to home</Button>}
+        action={<Button nativeButton={false} render={<Link to="/" />}>Back to home</Button>}
         className="flex-1"
       />
     </main>

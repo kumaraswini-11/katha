@@ -91,10 +91,10 @@ preference can come later instead).
 
 ## Web shell — key decisions
 
-| Decision | Rationale |
-| :------- | :-------- |
+| Decision                                                         | Rationale                                                                                                                                                                                      |
+| :--------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Hand-built minimal scaffold, not the TanStack/shadcn CLI starter | starters ship demo content, opinionated add-ons, and floating versions — violating the honest-UI rule and the catalog policy; the official from-scratch guide is the correct minimal reference |
-| `verbatimModuleSyntax: false` in this app only | explicit official warning: server-bundle leakage; documented divergence from the repo preset |
-| Native `resolve.tsconfigPaths` over the plugin | one less dependency; current Vite supports it per the official guide |
-| Dev-only dependency status for pre-1.0 DevTools | the official docs warn of breaking changes; nothing production-facing may depend on them |
-| Direct-use-direct-dependency discipline | `lucide-react` imported by app code is declared in the app's own package.json — pnpm strict isolation makes anything else a runtime 500 |
+| `verbatimModuleSyntax: false` in this app only                   | explicit official warning: server-bundle leakage; documented divergence from the repo preset                                                                                                   |
+| Native `resolve.tsconfigPaths` over the plugin                   | one less dependency; current Vite supports it per the official guide                                                                                                                           |
+| Dev-only dependency status for pre-1.0 DevTools                  | the official docs warn of breaking changes; nothing production-facing may depend on them                                                                                                       |
+| Direct-use-direct-dependency discipline                          | `lucide-react` imported by app code is declared in the app's own package.json — pnpm strict isolation makes anything else a runtime 500                                                        |
