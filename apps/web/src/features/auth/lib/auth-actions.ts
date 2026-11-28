@@ -1,10 +1,10 @@
 import type { ForgotPasswordInput, SignInInput, SignUpInput } from "@katha/contracts";
 
-// The integration seam for auth-service (roadmap step 0.2). Forms depend on
-// this interface, never on a concrete backend — when the service lands,
-// integrating means implementing this one object with real server-function
-// calls. Until then the honest stubs tell the truth: the interface is real,
-// the backend is being built.
+import { createBetterAuthActions } from "./better-auth-actions";
+
+// The integration seam: forms depend on this interface, never on a concrete
+// backend. The default implementation talks to auth-service through the
+// better-auth client; tests inject fakes through the same interface.
 
 export type AuthResult = { ok: true } | { ok: false; code: string; message: string };
 
@@ -16,21 +16,18 @@ export interface AuthActions {
   signInWithGoogle: () => Promise<AuthResult>;
 }
 
-const BACKEND_PENDING: AuthResult = {
-  ok: false,
-  code: "unavailable",
-  message:
-    "This activates with the auth backend, which is being built right now. This is the real interface, ahead of launch.",
-};
+let instance: AuthActions | undefined;
 
-function unavailable(): Promise<AuthResult> {
-  return Promise.resolve(BACKEND_PENDING);
+// Lazy and client-only: createAuthClient must not be constructed during SSR.
+function client(): AuthActions {
+  instance ??= createBetterAuthActions();
+  return instance;
 }
 
 export const authActions: AuthActions = {
-  signIn: unavailable,
-  signUp: unavailable,
-  requestPasswordReset: unavailable,
-  resetPassword: unavailable,
-  signInWithGoogle: unavailable,
+  signIn: (values) => client().signIn(values),
+  signUp: (values) => client().signUp(values),
+  requestPasswordReset: (values) => client().requestPasswordReset(values),
+  resetPassword: (values) => client().resetPassword(values),
+  signInWithGoogle: () => client().signInWithGoogle(),
 };

@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { type SignInInput, signInSchema } from "@katha/contracts";
 import { FieldGroup } from "@katha/ui/components/shadcn-ui/field";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
@@ -13,6 +13,7 @@ import { OAuthButtons } from "./oauth-buttons";
 import { PasswordInput } from "./password-input";
 
 export function SignInForm({ actions = defaultActions }: { actions?: AuthActions }) {
+  const navigate = useNavigate();
   const [failure, setFailure] = useState<string | null>(null);
   const form = useForm<SignInInput>({
     resolver: zodResolver(signInSchema),
@@ -26,7 +27,11 @@ export function SignInForm({ actions = defaultActions }: { actions?: AuthActions
     const result = await actions.signIn(values);
     if (!result.ok) {
       setFailure(result.message);
+      return;
     }
+    // No protected shell exists yet (0.4 completion) — home is the honest
+    // destination for now; the session cookie is real either way.
+    await navigate({ to: "/" });
   }
 
   return (

@@ -1,6 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { type SignUpInput, signUpSchema } from "@katha/contracts";
 import { FieldGroup } from "@katha/ui/components/shadcn-ui/field";
+import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
@@ -13,6 +14,7 @@ import { OAuthButtons } from "./oauth-buttons";
 import { PasswordInput } from "./password-input";
 
 export function SignUpForm({ actions = defaultActions }: { actions?: AuthActions }) {
+  const navigate = useNavigate();
   const [failure, setFailure] = useState<string | null>(null);
   const form = useForm<SignUpInput>({
     resolver: zodResolver(signUpSchema),
@@ -26,7 +28,9 @@ export function SignUpForm({ actions = defaultActions }: { actions?: AuthActions
     const result = await actions.signUp(values);
     if (!result.ok) {
       setFailure(result.message);
+      return;
     }
+    await navigate({ to: "/verify-email" });
   }
 
   return (
