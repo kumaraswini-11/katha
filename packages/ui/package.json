@@ -19,9 +19,12 @@
   },
   "dependencies": {
     "@base-ui/react": "catalog:",
+    "@shadcn/react": "catalog:",
     "class-variance-authority": "catalog:",
+    "cmdk": "catalog:",
     "cn": "catalog:",
     "lucide-react": "catalog:",
+    "react-resizable-panels": "catalog:",
     "shadcn": "catalog:",
     "tailwindcss": "catalog:",
     "tw-animate-css": "catalog:"

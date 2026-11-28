@@ -49,6 +49,7 @@ When a UI element is needed:
 - Put `data-katha-root` on the application root element. It applies `isolation: isolate` so Base UI portals layer predictably.
 - Compose elements through Base UI's `render` prop. Do not use Radix-only `asChild` examples.
 - Preserve keyboard behavior, focus-visible styles, accessible names, and semantic HTML when editing generated components.
+- The consuming application must wrap its root with `TooltipProvider` (from `components/shadcn-ui/tooltip`) and mount the `Toaster` viewport (from `components/shadcn-ui/toast`) for tooltips and toast notifications to render.
 
 ## Adding components
 
@@ -64,9 +65,11 @@ pnpm --filter @katha/ui test
 After generation, inspect the diff before accepting it:
 
 1. Imports must use `@katha/ui/...` or the catalog-pinned `cn` package, never the `@workspace` placeholder.
-2. New external dependencies must be pinned in the root pnpm catalog and consumed with `catalog:`.
-3. Generated formatting must be normalized by Biome.
+2. New external dependencies must be pinned exactly in the root pnpm catalog and consumed with `catalog:`; reject the caret ranges the CLI suggests, and never accept a release younger than the workspace's 7-day release-age policy.
+3. Generated formatting must be normalized by Biome (`pnpm lint:fix`, plus `--unsafe` for Tailwind class sorting when needed).
 4. Add only components required by the current product surface; do not vendor the entire registry preemptively.
+
+`biome.json` disables a small set of rules for `src/components/shadcn-ui/**` only (`useSemanticElements`, `noLabelWithoutControl`, `useKeyWithClickEvents`, `noDocumentCookie`) because they conflict with intentional upstream registry architecture — explicit ARIA roles, primitive label wrappers, mouse-only click-to-focus enhancement, and SSR sidebar-state persistence. Everything else stays fully strict, and handwritten code in `src/components/` gets no exemptions.
 
 ## Ownership boundaries
 
